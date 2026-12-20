@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { decryptSecret, encryptSecret } from "@/lib/crypto";
 
 const llmConfigSchema = z.object({
   provider: z.enum(["openai", "anthropic", "google", "groq"]),
@@ -34,7 +35,7 @@ export async function GET() {
     // Mask API keys
     const maskedConfigs = configs.map((config) => ({
       ...config,
-      apiKey: maskApiKey(config.apiKey),
+      apiKey: maskStoredKey(config.apiKey),
     }));
 
     return NextResponse.json(maskedConfigs);
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
       config = await prisma.lLMConfig.update({
         where: { id: existing.id },
         data: {
-          apiKey: data.apiKey,
+          apiKey: encryptSecret(data.apiKey),
           model: data.model,
           isDefault: data.isDefault ?? existing.isDefault,
         },
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
         data: {
           userId: session.user.id,
           provider: data.provider,
-          apiKey: data.apiKey,
+          apiKey: encryptSecret(data.apiKey),
           model: data.model,
           isDefault: data.isDefault ?? count === 0,
         },
@@ -106,7 +107,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       ...config,
-      apiKey: maskApiKey(config.apiKey),
+      apiKey: maskStoredKey(config.apiKey),
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -169,6 +170,14 @@ export async function DELETE(request: NextRequest) {
       { error: "Failed to delete LLM config" },
       { status: 500 }
     );
+  }
+}
+
+function maskStoredKey(stored: string): string {
+  try {
+    return maskApiKey(decryptSecret(stored));
+  } catch {
+    return "****"; // undecryptable (e.g. secret rotated): never leak the raw value
   }
 }
 

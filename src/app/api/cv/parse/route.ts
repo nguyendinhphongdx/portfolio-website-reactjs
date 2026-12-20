@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { decryptSecret } from "@/lib/crypto";
 import { parseCV, parseCVWithFile } from "@/lib/cv-parser";
 import type { LLMProvider } from "@/types/llm";
 
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
         arrayBuffer,
         file.type,
         llmConfig.provider as LLMProvider,
-        llmConfig.apiKey,
+        decryptSecret(llmConfig.apiKey),
         llmConfig.model,
         file.name
       );
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
       parsedData = await parseCV(
         cvText,
         llmConfig.provider as LLMProvider,
-        llmConfig.apiKey,
+        decryptSecret(llmConfig.apiKey),
         llmConfig.model
       );
     } else {

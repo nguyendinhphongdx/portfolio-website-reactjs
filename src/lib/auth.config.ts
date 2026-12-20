@@ -26,7 +26,9 @@ export const authConfig: NextAuthConfig = {
       const isAuthPage =
         nextUrl.pathname.startsWith("/login") ||
         nextUrl.pathname.startsWith("/register");
-      const isSettingsPage = nextUrl.pathname.startsWith("/settings");
+      const isSettingsPage =
+        nextUrl.pathname.startsWith("/settings") ||
+        nextUrl.pathname.startsWith("/builder");
 
       // Redirect logged-in users away from auth pages
       if (isLoggedIn && isAuthPage) {

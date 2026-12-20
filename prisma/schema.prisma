@@ -101,6 +101,14 @@ model Portfolio {
   ogImage           String?
   googleAnalyticsId String?
 
+  // ========== PAGE BUILDER ==========
+  // `Page` documents (see src/lib/builder/schema.ts). Draft is what the builder edits;
+  // published is what the public site renders. Null published = legacy template.
+  pageDraft     Json?
+  pageDraftRev  Int       @default(0)
+  pagePublished Json?
+  pageVersions  PageVersion[]
+
   // ========== STATUS ==========
   isPublished   Boolean   @default(false)
   customDomain  String?   // for future custom domain support
@@ -108,6 +116,19 @@ model Portfolio {
 
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+}
+
+model PageVersion {
+  id          String    @id @default(cuid())
+  portfolioId String
+  portfolio   Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  data        Json
+  source      String    // "publish" | "restore" | "agent" | "manual"
+  label       String?
+  createdAt   DateTime  @default(now())
+
+  @@index([portfolioId, createdAt])
 }
 
 model LLMConfig {

@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { sanitizeGoogleAnalyticsId, serializeJsonLd } from "@/lib/security";
 import { PortfolioTemplate } from "@/components/portfolio/templates";
+import { PageRenderer } from "@/components/builder/page-renderer";
+import { readStoredPage, toPageContent } from "@/lib/builder/server";
 import { AnalyticsTracker } from "@/components/portfolio/analytics-tracker";
 import type {
   PortfolioData,
@@ -175,6 +177,9 @@ export default async function PortfolioPage({ params }: PageProps) {
     updatedAt: portfolio.updatedAt,
   };
 
+  // New builder pages take over once published; others keep the legacy template.
+  const builderPage = readStoredPage(portfolio.pagePublished);
+
   const siteUrl = getSiteUrl();
   const portfolioUrl = `${siteUrl}/${username}`;
   const socialLinks = (portfolio.socialLinks as SocialLink[] | null) ?? [];
@@ -226,7 +231,15 @@ gtag('config', ${JSON.stringify(gaId)});`}
         </>
       )}
       <AnalyticsTracker portfolioId={portfolio.id} path={`/${username}`} />
-      <PortfolioTemplate data={portfolioData} />
+      {builderPage ? (
+        <PageRenderer
+          page={builderPage}
+          content={toPageContent(portfolio)}
+          mode="public"
+        />
+      ) : (
+        <PortfolioTemplate data={portfolioData} />
+      )}
     </>
   );
 }

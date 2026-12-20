@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Search,
   BarChart3,
+  Wand2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,14 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navItems = [
+  {
+    title: "Builder",
+    href: "/builder",
+    icon: Wand2,
+    description: "Design your page with AI",
+    gradient: "from-violet-500/20 to-fuchsia-500/20",
+    iconColor: "text-violet-600 dark:text-violet-400",
+  },
   {
     title: "Profile",
     href: "/settings/profile",

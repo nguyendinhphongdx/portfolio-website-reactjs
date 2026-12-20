@@ -262,3 +262,29 @@ Tiêu chí hoàn thành chung cho mỗi giai đoạn: `pnpm lint` và `next buil
 - Giữ LangGraph JS trong route handler Next + cầu nối tự viết; chưa cần dịch vụ Python.
 - Dùng JSON Patch trên state `{ page }` làm cơ chế duy nhất agent sửa trang.
 - Chốt cách lấy model: lớp bọc quanh `LLMConfig`, và **mã hoá `apiKey`** trước khi key đi qua graph.
+
+## 10. Kết quả GĐ 1–4 (đã code, chưa commit)
+
+**Đã làm**
+- Page schema (zod), registry, 4 preset, ops thuần (theme/section/variant/move/…), kiểm tra tương phản.
+- Renderer riêng bằng CSS variables; block `custom` HTML/CSS chạy trong iframe sandbox (không JS, CSP) và được sanitize ở server.
+- Builder `/builder`: 2 cột, preview iframe (postMessage), undo/redo, autosave (optimistic concurrency), publish, lịch sử phiên bản, mobile Edit/Preview.
+- Agent `/api/builder/agent`: LangGraph `act → validate → (retry|rollback)`, AI SDK tool loop, AG-UI SSE, rate limit, API key mã hoá AES-256-GCM.
+- Migrate dữ liệu cũ: `pageFromLegacy`; trang public dùng `PageRenderer` nếu có `pagePublished`, ngược lại dùng template cũ.
+- Dev harness `/builder-dev` (404 ở production) chạy UI + agent bằng model giả lập, không cần DB/key.
+
+**Kiểm chứng**: 42 unit test (schema/ops/sanitize/crypto/store/agent) pass; `tsc` sạch; eslint sạch trên file mới; thử trên trình duyệt: AI đổi theme, undo, autosave, block custom, mobile.
+
+**Chưa kiểm chứng**: luồng có DB (draft/publish/versions) và LLM thật — cần `prisma db push` (thêm 3 cột + bảng `PageVersion`) và một API key.
+
+**Hạn chế đã biết**: rate limit chỉ trong bộ nhớ từng instance; chưa có ngân sách token; font dùng system stack; template cũ vẫn tồn tại.
+**Đính chính**: nhận xét trước đó "trang public có thể không kiểm tra `isPublished`" là sai — `getPortfolioByUsername` đã kiểm tra.
+
+## 11. Nâng cấp kiểu page-builder (block lồng nhau)
+
+- Section mới `layout`: chứa cây block (`stack`, `columns` 1-1/1-2/2-1/1-1-1/1-2-1/1-1-1-1, `heading`, `text`, `image`, `button`, `divider`, `spacer`, `list`, `video`), tối đa 5 cấp / 150 block, có style (căn lề, padding, gap, nền, viền, bo góc, max-width, ẩn theo thiết bị).
+- Văn bản hỗ trợ token `{{name}} {{title}} {{tagline}} {{bio}} {{email}} {{phone}} {{location}} {{avatar}}` lấy từ hồ sơ.
+- Video chỉ YouTube/Vimeo (URL embed do server dựng lại); link/ảnh qua `safeHref`/`safeImageSrc`; không có JS.
+- Editor: cây block (thêm/xoá/nhân bản/di chuyển), bảng thuộc tính theo loại, click block trong preview để chọn.
+- Agent: tool `addBlock` (cả cây lồng nhau trong 1 lần gọi), `updateBlock`, `moveBlock`, `duplicateBlock`, `removeBlock`; kết quả tool trả về id mới.
+- Chưa làm: kéo-thả block, nhiều trang/menu, upload ảnh, animation, breakpoint riêng, global style/template block.
