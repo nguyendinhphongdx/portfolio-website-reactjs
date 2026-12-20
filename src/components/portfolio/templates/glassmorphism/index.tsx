@@ -8,7 +8,7 @@ import { Expandable } from "../_shared/expandable";
 import { ProjectArt } from "./project-art";
 import { CvPreview } from "./cv-preview";
 import {
-  Activity, Bot, Boxes, Brain, GitBranch, Network, ScrollText, Sparkles, Workflow, Wand2, Cloud, Shield, Database, Cpu,
+  Sun, Moon, Activity, Bot, Boxes, Brain, GitBranch, Network, ScrollText, Sparkles, Workflow, Wand2, Cloud, Shield, Database, Cpu,
   type LucideIcon,
 } from "lucide-react";
 import { AnimateOnScroll, StaggerContainer } from "@/components/ui/animate-on-scroll";
@@ -437,10 +437,70 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
   const projectsCount = templateSettings.projectsCount ?? projects.length;
   const showStatsWidgets = templateSettings.showStatsWidgets !== false; // Default true
 
+  const [light, setLight] = useState(true);
+  useEffect(() => {
+    const saved = window.localStorage.getItem("gm-theme");
+    if (saved === "dark") queueMicrotask(() => setLight(false));
+  }, []);
+  const toggleTheme = () => {
+    setLight((v) => {
+      window.localStorage.setItem("gm-theme", v ? "dark" : "light");
+      return !v;
+    });
+  };
+
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#11071F]">
+    <div className={`gm-root min-h-screen relative overflow-hidden bg-[#11071F] ${light ? "gm-light" : ""}`}>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={light ? "Chuyển sang nền tối" : "Chuyển sang nền sáng"}
+        className="fixed top-4 right-4 z-50 w-10 h-10 rounded-full flex items-center justify-center bg-white/10 border border-white/20 backdrop-blur text-white hover:bg-white/20 transition-colors"
+      >
+        {light ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+      </button>
       {/* CSS Animations */}
       <style jsx global>{`
+        .gm-light.gm-root { background: #F6F2FC; }
+        .gm-light .text-white { color: #1E1033; }
+        .gm-light .text-white\\/90 { color: #2A1A45; }
+        .gm-light .text-white\\/80 { color: #3B2A5A; }
+        .gm-light .text-white\\/70 { color: #4A3A68; }
+        .gm-light .text-white\\/60 { color: #5B4A78; }
+        .gm-light .text-white\\/50 { color: #6B5B88; }
+        .gm-light .text-white\\/40 { color: #7C6D98; }
+        .gm-light .text-white\\/30 { color: #9A8DB3; }
+        .gm-light .text-white\\/20 { color: #B5AACB; }
+        .gm-light [class*="bg-gradient"].text-white,
+        .gm-light a[class*="bg-gradient"] .text-white,
+        .gm-light button[class*="bg-gradient"] .text-white { color: #FFFFFF; }
+        .gm-light .bg-white\\/5 { background-color: rgba(255,255,255,0.7); box-shadow: 0 2px 16px rgba(80,40,140,0.08); }
+        .gm-light .bg-white\\/10 { background-color: rgba(255,255,255,0.85); }
+        .gm-light .bg-white\\/20 { background-color: rgba(105,59,147,0.12); }
+        .gm-light .border-white\\/5,
+        .gm-light .border-white\\/10,
+        .gm-light .border-white\\/20,
+        .gm-light .border-white\\/30,
+        .gm-light .border-white\\/40 { border-color: rgba(105,59,147,0.18); }
+        .gm-light .bg-\\[\\#1A0B2E\\]\\/80 { background-color: rgba(255,255,255,0.9); }
+        .gm-light .bg-\\[\\#11071F\\] { background-color: #F6F2FC; }
+        .gm-light .fixed.inset-0 > [class*="from-[#11071F]"] { background-image: linear-gradient(to bottom, #FAF7FF, #F1EAFB, #FAF7FF); }
+        .gm-light [class*="radial-gradient(ellipse_at_center"] { background-image: none; }
+        .gm-light .animate-twinkle { opacity: 0 !important; }
+        .gm-light .glow-text { text-shadow: none !important; }
+        .gm-light a[style*="gradient"], .gm-light a[style*="gradient"] *,
+        .gm-light button[style*="gradient"], .gm-light button[style*="gradient"] *,
+        .gm-light a[class*="bg-gradient"]:not([class*="from-white"]), .gm-light a[class*="bg-gradient"]:not([class*="from-white"]) *,
+        .gm-light button[class*="bg-gradient"]:not([class*="from-white"]), .gm-light button[class*="bg-gradient"]:not([class*="from-white"]) * { color: #FFFFFF !important; }
+        .gm-light .glass-card { background: rgba(255,255,255,0.92) !important; border: 1px solid rgba(105,59,147,0.22) !important; box-shadow: 0 4px 22px rgba(80,40,140,0.10) !important; backdrop-filter: none; }
+        .gm-light .glass-card-hover:hover { background: #FFFFFF !important; border-color: rgba(105,59,147,0.4) !important; }
+        .gm-light .fixed.inset-0::after { content: ""; position: absolute; inset: 0; background: rgba(250,247,255,0.55); }
+        .gm-light .gm-art { box-shadow: 0 6px 24px rgba(40,20,80,0.18); }
+        .gm-light .gm-art .text-white { color: #FFFFFF; }
+        .gm-light .gm-art .text-white\\/80 { color: rgba(255,255,255,0.8); }
+        .gm-light .gm-art .border-white\\/15,
+        .gm-light .gm-art .border-white\\/20 { border-color: rgba(255,255,255,0.2); }
+        .gm-light .text-gradient { background: linear-gradient(135deg, #1E1033 0%, #4C1D95 55%, ${primaryColor} 100%); -webkit-background-clip: text; background-clip: text; }
         @keyframes float {
           0%, 100% {
             transform: translateY(0) translateX(0);

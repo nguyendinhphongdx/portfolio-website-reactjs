@@ -54,7 +54,7 @@ export function ProjectArt({
   const chips = (technologies.length > 0 ? technologies : found.slice(0, 4).map((t) => t.label)).slice(0, 4);
 
   return (
-    <div className="absolute inset-0 overflow-hidden" role="img" aria-label={`${name} illustration`}>
+    <div className="gm-art absolute inset-0 overflow-hidden" style={{ backgroundColor: "#1A0B2E" }} role="img" aria-label={`${name} illustration`}>
       {/* Soft colour fields and a faint grid */}
       <div
         className="absolute inset-0"
