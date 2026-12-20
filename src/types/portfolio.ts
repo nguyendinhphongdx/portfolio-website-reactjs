@@ -13,6 +13,8 @@ export interface Experience {
   description?: string;
   highlights?: string[];
   location?: string;
+  /** Company logo URL (uploaded via /api/upload type=logo). */
+  logo?: string;
 }
 
 export interface Education {

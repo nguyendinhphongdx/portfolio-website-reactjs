@@ -141,6 +141,8 @@ describe("page builder tools", () => {
     const added = await call(c, "builder_add_section", { type: "layout" });
     expect(added.error).toBe(false);
     const layoutId = store.page.sections.find((s) => s.type === "layout")!.id;
+    // The result names the new section so callers never have to guess its id.
+    expect(added.json().created).toEqual([{ id: layoutId, type: "layout", kind: "section" }]);
     const r = await call(c, "builder_add_block", {
       parentId: layoutId,
       type: "columns",
@@ -152,8 +154,20 @@ describe("page builder tools", () => {
     });
     expect(r.error).toBe(false);
     expect(r.json().page).toMatch(/heading h1 "Hi \{\{name\}\}"/);
+    const made = r.json().created as { id: string; type: string; kind: string }[];
+    expect(made.map((n) => n.type).sort()).toEqual(["button", "columns", "heading", "stack", "stack"]);
+    expect(made.every((n) => n.kind === "block" && typeof n.id === "string")).toBe(true);
     expect(PageSchema.safeParse(store.page).success).toBe(true);
     expect(store.published).toBeNull(); // edits never publish by themselves
+  });
+
+  it("rejects an out-of-range section index instead of silently clamping", async () => {
+    const c = await connect("write");
+    const before = JSON.stringify(store.page);
+    const r = await call(c, "builder_add_section", { type: "layout", index: 99 });
+    expect(r.error).toBe(true);
+    expect(r.text).toMatch(/out of range/);
+    expect(JSON.stringify(store.page)).toBe(before);
   });
 
   it("returns validation errors and leaves the draft untouched", async () => {

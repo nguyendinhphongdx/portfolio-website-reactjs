@@ -25,6 +25,7 @@ export function toPageContent(p: PortfolioRow): PageContent {
     tagline: p.tagline,
     bio: p.bio,
     avatar: p.avatar,
+    cvUrl: p.cvUrl,
     email: p.email,
     phone: p.phone,
     location: p.location,

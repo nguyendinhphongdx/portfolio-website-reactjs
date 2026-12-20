@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { SortableList } from "@/components/ui/sortable-list";
+import { LogoUpload } from "./logo-upload";
 import type { Experience } from "@/types/portfolio";
 
 interface ExperienceEditorProps {
@@ -120,6 +121,10 @@ export function ExperienceEditor({ experiences, onChange }: ExperienceEditorProp
             </DialogHeader>
 
             <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label>Company logo</Label>
+                <LogoUpload value={formData.logo} onChange={(logo) => setFormData({ ...formData, logo })} />
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Company *</Label>
@@ -275,8 +280,13 @@ export function ExperienceEditor({ experiences, onChange }: ExperienceEditorProp
             <div className="group relative rounded-xl border bg-card p-4 hover:shadow-md transition-all">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                    <Building2 className="h-5 w-5 text-primary" />
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
+                    {exp.logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={exp.logo} alt="" className="h-full w-full bg-white object-contain p-1" />
+                    ) : (
+                      <Building2 className="h-5 w-5 text-primary" />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <h4 className="font-semibold text-[14px]">{exp.position}</h4>

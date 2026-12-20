@@ -189,9 +189,9 @@ export function createTools(ctx: ToolContext) {
         "Create a layout section first with addSection type=layout. " +
         "Block types: stack (vertical/horizontal group), columns (props.layout 1-1|1-2|2-1|1-1-1|1-2-1|1-1-1-1; each child is one column cell, usually a stack), " +
         "heading(text, level 1-4), text(text, size sm|md|lg, muted), image(src https url, alt, ratio auto|square|video|wide, fit), button(label, href, variant solid|outline|ghost), " +
-        "list(items[], style bullets|check|numbers), video(url YouTube/Vimeo), divider, spacer(size). " +
+        "list(items[], style bullets|check|numbers), tags(items[] shown as small chips), video(url YouTube/Vimeo), divider, spacer(size). " +
         "style (any block): align left|center|right, padding none|sm|md|lg|xl, gap (for stack/columns), background none|card|primary|accent, border, rounded, maxWidth sm|md|lg|full, hideOn mobile|desktop. " +
-        "Text may contain {{name}} {{title}} {{tagline}} {{bio}} {{email}} {{phone}} {{location}} {{avatar}} filled from the profile. " +
+        "Text may contain {{name}} {{title}} {{tagline}} {{bio}} {{email}} {{phone}} {{location}} {{avatar}} {{cv}} {{github}} {{linkedin}} filled from the profile. " +
         "Prefer building a whole section in ONE call via nested children.",
       inputSchema: z.object({
         parentId: z.string().describe("layout section id, or a stack/columns block id"),

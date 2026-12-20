@@ -31,6 +31,11 @@ export function themeVars(theme: Page["theme"]): CSSProperties {
     "--pb-fg": theme.foreground,
     "--pb-on-primary": readableOn(theme.primary),
     "--pb-on-accent": readableOn(theme.accent),
+    // Fixed copies: blocks on a colored background swap --pb-primary/--pb-on-primary locally.
+    "--pb-primary-fixed": theme.primary,
+    "--pb-accent-fixed": theme.accent,
+    "--pb-on-primary-fixed": readableOn(theme.primary),
+    "--pb-on-accent-fixed": readableOn(theme.accent),
     "--pb-soft": "color-mix(in srgb, var(--pb-fg) 68%, var(--pb-bg))",
     "--pb-card": "color-mix(in srgb, var(--pb-fg) 5%, var(--pb-bg))",
     "--pb-border": "color-mix(in srgb, var(--pb-fg) 14%, var(--pb-bg))",

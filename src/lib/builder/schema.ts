@@ -80,7 +80,11 @@ const ProjectsProps = z
   .partial()
   .strict();
 const ExperienceProps = z
-  .object({ heading: text(80), limit: z.number().int().min(1).max(20) })
+  .object({
+    heading: text(80),
+    limit: z.number().int().min(1).max(20),
+    maxHighlights: z.number().int().min(0).max(10),
+  })
   .partial()
   .strict();
 const EducationProps = z.object({ heading: text(80) }).partial().strict();
@@ -181,7 +185,7 @@ export type PageContent = Pick<
   | "experience"
   | "education"
   | "projects"
->;
+> & { cvUrl?: string | null };
 
 export function parsePage(input: unknown) {
   return PageSchema.safeParse(input);

@@ -52,6 +52,13 @@ function Avatar({ content, size, round }: { content: PageContent; size: number; 
   );
 }
 
+/** CV parsers often store the same bullets as both `description` and `highlights`; show them once. */
+function repeatsHighlights(e: { description?: string | null; highlights?: string[] | null }): boolean {
+  if (!e.description || !e.highlights?.length) return false;
+  const desc = e.description;
+  return e.highlights.every((h) => desc.includes(h.slice(0, 40)));
+}
+
 export function HeroSection({ section: s, content, mode }: Props<"hero">) {
   const p = s.props;
   const name = p.heading || content.fullName || (mode === "preview" ? "Your name" : "");
@@ -162,30 +169,33 @@ export function SkillsSection({ section: s, content, mode }: Props<"skills">) {
       <Heading>{heading}</Heading>
       <div className="space-y-8">
         {groups.map(([group, list]) => (
-          <div key={group || "all"}>
+          <div key={group || "all"} className={group ? "gap-6 sm:grid sm:grid-cols-[150px_1fr]" : undefined}>
             {group && (
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider" style={{ color: "var(--pb-soft)" }}>
+              <h3 className="mb-3 pt-1 text-sm font-semibold uppercase tracking-wider sm:mb-0" style={{ color: "var(--pb-soft)" }}>
                 {group}
               </h3>
             )}
             {s.variant === "bars" ? (
-              <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-                {list.map((sk, i) => {
-                  const pct = sk.level ? LEVEL_PERCENT[sk.level] : undefined;
-                  return pct ? (
-                    <div key={`${sk.name}-${i}`}>
-                      <div className="mb-1 flex justify-between text-sm">
-                        <span>{sk.name}</span>
-                        <span style={{ color: "var(--pb-soft)" }}>{sk.level}</span>
+              <div className="space-y-4">
+                {list.some((sk) => sk.level) && (
+                  <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+                    {list.filter((sk) => sk.level).map((sk, i) => (
+                      <div key={`${sk.name}-${i}`}>
+                        <div className="mb-1 flex justify-between text-sm">
+                          <span>{sk.name}</span>
+                          <span style={{ color: "var(--pb-soft)" }}>{sk.level}</span>
+                        </div>
+                        <div className="h-2 overflow-hidden" style={{ background: "var(--pb-border)", borderRadius: 9999 }}>
+                          <div className="h-full" style={{ width: `${LEVEL_PERCENT[sk.level!]}%`, background: "var(--pb-primary)", borderRadius: 9999 }} />
+                        </div>
                       </div>
-                      <div className="h-2 overflow-hidden" style={{ background: "var(--pb-border)", borderRadius: 9999 }}>
-                        <div className="h-full" style={{ width: `${pct}%`, background: "var(--pb-primary)", borderRadius: 9999 }} />
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={`${sk.name}-${i}`}><Chip>{sk.name}</Chip></div>
-                  );
-                })}
+                    ))}
+                  </div>
+                )}
+                {/* Skills without a level flow as chips instead of sitting in the bar grid. */}
+                <div className="flex flex-wrap gap-2">
+                  {list.filter((sk) => !sk.level).map((sk, i) => <Chip key={`${sk.name}-${i}`}>{sk.name}</Chip>)}
+                </div>
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -244,7 +254,7 @@ export function ProjectsSection({ section: s, content, mode }: Props<"projects">
           {projects.map((pr, i) => (
             <div key={`${pr.name}-${i}`} className="py-6 first:pt-0" style={{ borderColor: "var(--pb-border)" }}>
               <h3 className="text-xl font-semibold" style={{ fontFamily: "var(--pb-font-heading)" }}>{pr.name}</h3>
-              {pr.description && <p className="mt-2 max-w-3xl" style={{ color: "var(--pb-soft)" }}>{pr.description}</p>}
+              {pr.description && <p className="mt-2 max-w-3xl whitespace-pre-line" style={{ color: "var(--pb-soft)" }}>{pr.description}</p>}
               {tech(pr.technologies)}
               <Links url={pr.url} github={pr.github} />
             </div>
@@ -259,7 +269,7 @@ export function ProjectsSection({ section: s, content, mode }: Props<"projects">
                 {img && <img src={img} alt="" loading="lazy" className="h-40 w-full object-cover" />}
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg font-semibold" style={{ fontFamily: "var(--pb-font-heading)" }}>{pr.name}</h3>
-                  {pr.description && <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--pb-soft)" }}>{pr.description}</p>}
+                  {pr.description && <p className="mt-2 line-clamp-6 whitespace-pre-line text-sm leading-relaxed" style={{ color: "var(--pb-soft)" }}>{pr.description}</p>}
                   {tech(pr.technologies)}
                   <Links url={pr.url} github={pr.github} />
                 </div>
@@ -287,6 +297,7 @@ export function ExperienceSection({ section: s, content, mode }: Props<"experien
     );
   }
 
+  const maxHighlights = s.props.maxHighlights ?? 3;
   const body = (e: (typeof items)[number]) => (
     <>
       <h3 className="text-lg font-semibold" style={{ fontFamily: "var(--pb-font-heading)" }}>
@@ -295,10 +306,12 @@ export function ExperienceSection({ section: s, content, mode }: Props<"experien
       <p className="mt-1 text-sm" style={{ color: "var(--pb-soft)" }}>
         {[formatRange(e.startDate, e.endDate, e.current), e.location].filter(Boolean).join(" · ")}
       </p>
-      {e.description && <p className="mt-3 leading-relaxed" style={{ color: "var(--pb-soft)" }}>{e.description}</p>}
+      {e.description && !repeatsHighlights(e) && (
+        <p className="mt-3 whitespace-pre-line leading-relaxed" style={{ color: "var(--pb-soft)" }}>{e.description}</p>
+      )}
       {e.highlights && e.highlights.length > 0 && (
         <ul className="mt-3 list-disc space-y-1 pl-5" style={{ color: "var(--pb-soft)" }}>
-          {e.highlights.map((h, i) => <li key={i}>{h}</li>)}
+          {e.highlights.slice(0, maxHighlights).map((h, i) => <li key={i}>{h}</li>)}
         </ul>
       )}
     </>
@@ -347,7 +360,7 @@ export function EducationSection({ section: s, content, mode }: Props<"education
               <p style={{ color: "var(--pb-soft)" }}>
                 {[e.institution, formatRange(e.startDate, e.endDate, e.current)].filter(Boolean).join(" · ")}
               </p>
-              {e.description && <p className="mt-2" style={{ color: "var(--pb-soft)" }}>{e.description}</p>}
+              {e.description && !repeatsHighlights(e) && <p className="mt-2 whitespace-pre-line" style={{ color: "var(--pb-soft)" }}>{e.description}</p>}
             </div>
           ))}
         </div>

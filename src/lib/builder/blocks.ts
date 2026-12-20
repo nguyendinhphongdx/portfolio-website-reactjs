@@ -16,6 +16,7 @@ export const BLOCK_TYPES = [
   "divider",
   "spacer",
   "list",
+  "tags",
   "video",
 ] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
@@ -28,7 +29,7 @@ export const MAX_BLOCKS = 150;
 export const MAX_CHILDREN = 24;
 
 /** Placeholders users/agent can put in text: filled from the profile at render time. */
-export const TOKENS = ["name", "title", "tagline", "bio", "email", "phone", "location", "avatar"] as const;
+export const TOKENS = ["name", "title", "tagline", "bio", "email", "phone", "location", "avatar", "cv", "github", "linkedin"] as const;
 
 const Size = z.enum(["none", "sm", "md", "lg", "xl"]);
 export const SIZES = Size.options;
@@ -62,7 +63,7 @@ export const BLOCK_PROPS = {
     .partial()
     .strict(),
   columns: z
-    .object({ layout: z.enum(COLUMN_LAYOUTS), valign: z.enum(["top", "center"]) })
+    .object({ layout: z.enum(COLUMN_LAYOUTS), valign: z.enum(["stretch", "top", "center"]) })
     .partial()
     .strict(),
   heading: z
@@ -99,6 +100,7 @@ export const BLOCK_PROPS = {
     })
     .partial()
     .strict(),
+  tags: z.object({ items: z.array(t(60)).max(40) }).partial().strict(),
   video: z
     .object({ url: t(500), ratio: z.enum(["video", "wide"]) })
     .partial()
@@ -172,6 +174,8 @@ export function defaultBlockProps(type: BlockType): Record<string, unknown> {
       return { src: "", alt: "" };
     case "list":
       return { items: ["First item", "Second item"] };
+    case "tags":
+      return { items: ["Tag one", "Tag two"] };
     case "columns":
       return { layout: "1-1" };
     case "spacer":
@@ -191,6 +195,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   divider: "Divider",
   spacer: "Spacer",
   list: "List",
+  tags: "Tags",
   video: "Video",
 };
 
@@ -207,6 +212,7 @@ export function blockSummary(b: Block): string {
       return `${s(p.label)} → ${s(p.href)}`;
     case "image":
       return s(p.src, 30) || "(no image)";
+    case "tags":
     case "list":
       return `${Array.isArray(p.items) ? p.items.length : 0} items`;
     case "columns":

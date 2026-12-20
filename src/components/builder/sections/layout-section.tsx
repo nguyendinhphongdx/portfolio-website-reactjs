@@ -23,14 +23,29 @@ const COLS: Record<string, string> = {
   "1-1-1-1": "md:grid-cols-2 lg:grid-cols-4",
 };
 
+// On a primary/accent background the colors swap locally, so buttons and links that
+// use --pb-primary stay visible (outline/ghost buttons would otherwise vanish).
 const BG: Record<string, CSSProperties> = {
   card: { background: "var(--pb-card)" },
-  primary: { background: "var(--pb-primary)", color: "var(--pb-on-primary)" },
-  accent: { background: "var(--pb-accent)", color: "var(--pb-on-accent)" },
+  primary: {
+    background: "var(--pb-primary-fixed)",
+    color: "var(--pb-on-primary-fixed)",
+    "--pb-primary": "var(--pb-on-primary-fixed)",
+    "--pb-on-primary": "var(--pb-primary-fixed)",
+    "--pb-soft": "color-mix(in srgb, var(--pb-on-primary-fixed) 75%, var(--pb-primary-fixed))",
+  } as CSSProperties,
+  accent: {
+    background: "var(--pb-accent-fixed)",
+    color: "var(--pb-on-accent-fixed)",
+    "--pb-primary": "var(--pb-on-accent-fixed)",
+    "--pb-on-primary": "var(--pb-accent-fixed)",
+    "--pb-soft": "color-mix(in srgb, var(--pb-on-accent-fixed) 75%, var(--pb-accent-fixed))",
+  } as CSSProperties,
 };
 
 /** Fill {{name}}-style placeholders from the profile. Unknown/empty tokens become "". */
 export function fillTokens(text: string, c: PageContent): string {
+  const social = (type: string) => c.socialLinks?.find((l) => l.type === type)?.url;
   const map: Record<string, string | null | undefined> = {
     name: c.fullName,
     title: c.title,
@@ -40,6 +55,9 @@ export function fillTokens(text: string, c: PageContent): string {
     phone: c.phone,
     location: c.location,
     avatar: c.avatar,
+    cv: c.cvUrl,
+    github: social("github"),
+    linkedin: social("linkedin"),
   };
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => map[k] ?? "");
 }
@@ -99,11 +117,11 @@ function BlockView({ block, content, mode }: { block: Block; content: PageConten
       );
     }
     case "columns": {
-      const center = p.valign === "center";
+      const items = p.valign === "center" ? "items-center" : p.valign === "top" ? "items-start" : "items-stretch";
       return (
         <div
           {...common}
-          className={`${className} grid grid-cols-1 ${COLS[str(p.layout)] ?? COLS["1-1"]} ${center ? "items-center" : "items-start"}`}
+          className={`${className} grid grid-cols-1 ${COLS[str(p.layout)] ?? COLS["1-1"]} ${items}`}
           style={{ ...style, gap }}
         >
           {kids}
@@ -200,6 +218,18 @@ function BlockView({ block, content, mode }: { block: Block; content: PageConten
             </li>
           ))}
         </Tag>
+      );
+    }
+    case "tags": {
+      const items = Array.isArray(p.items) ? p.items.filter((i): i is string => typeof i === "string" && i.trim() !== "") : [];
+      return (
+        <div {...common} className={`${className} flex flex-wrap gap-1.5`}>
+          {items.map((it, i) => (
+            <span key={i} className="px-2.5 py-1 text-xs font-medium" style={{ background: "var(--pb-border)", borderRadius: "calc(var(--pb-radius) * 0.5)" }}>
+              {fillTokens(it, content)}
+            </span>
+          ))}
+        </div>
       );
     }
     case "video": {

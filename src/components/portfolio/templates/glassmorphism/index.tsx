@@ -4,6 +4,13 @@ import type { PortfolioData } from "@/types/portfolio";
 import Image from "next/image";
 import { useState, useEffect, type ReactNode } from "react";
 import { getAllSocialLinks } from "../_shared/utils";
+import { Expandable } from "../_shared/expandable";
+import { ProjectArt } from "./project-art";
+import { CvPreview } from "./cv-preview";
+import {
+  Activity, Bot, Boxes, Brain, GitBranch, Network, ScrollText, Sparkles, Workflow, Wand2, Cloud, Shield, Database, Cpu,
+  type LucideIcon,
+} from "lucide-react";
 import { AnimateOnScroll, StaggerContainer } from "@/components/ui/animate-on-scroll";
 
 interface GlassmorphismTemplateProps {
@@ -62,7 +69,8 @@ function formatDate(date: string): string {
 
 // Get tech icon URL from devicon or simple-icons
 function getTechIconUrl(techName: string): string {
-  const name = techName.toLowerCase().replace(/\s+/g, "").replace(/\./g, "").replace(/#/g, "sharp");
+  // "AWS (EC2, S3, RDS)" -> "AWS": the part in brackets only adds detail.
+  const name = techName.replace(/\(.*?\)/g, "").toLowerCase().replace(/\s+/g, "").replace(/\./g, "").replace(/#/g, "sharp");
 
   // Map common tech names to their devicon names
   const iconMap: Record<string, string> = {
@@ -234,15 +242,46 @@ function getTechIconUrl(techName: string): string {
   return `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${iconName}/${iconName}-original.svg`;
 }
 
+// Skills that are practices rather than products have no brand logo, so they get a themed icon instead.
+const CONCEPT_ICONS: [RegExp, LucideIcon][] = [
+  [/\b(ai|llm|gpt|agent|agents|agentic|rag|prompt)\b/i, Bot],
+  [/machine learning|deep learning|\bml\b|neural|nlp/i, Brain],
+  [/vibe|copilot|generative|genai/i, Sparkles],
+  [/workflow|automation|orchestrat|n8n|zapier/i, Workflow],
+  [/ci\s*\/?\s*cd|pipeline|devops|deploy/i, GitBranch],
+  [/micro\s*-?services?|distributed|architecture|system design/i, Boxes],
+  [/rest|api|graphql|grpc|websocket|webhook|http/i, Network],
+  [/monitor|observab|metrics|grafana|prometheus|apm/i, Activity],
+  [/logging|logs?\b|elk|kibana|loki/i, ScrollText],
+  [/secur|siem|pam|soc\b|auth|oauth|encrypt/i, Shield],
+  [/cloud|serverless|lambda|infrastructure/i, Cloud],
+  [/database|sql|data model|etl|warehouse/i, Database],
+  [/performance|scalab|concurren|optimi[sz]/i, Cpu],
+  [/prompt|chatbot|assistant/i, Wand2],
+];
+
+function ConceptGlyph({ index, color }: { index: number; color: string }) {
+  const Icon = CONCEPT_ICONS[index][1];
+  return <Icon className="w-7 h-7 group-hover:scale-110 transition-transform duration-300" style={{ color }} aria-hidden />;
+}
+
+function conceptIndex(name: string): number {
+  const clean = name.replace(/\(.*?\)/g, "");
+  return CONCEPT_ICONS.findIndex(([re]) => re.test(clean));
+}
+
 // Skill card with icon - Compact design
 function SkillCard({ name, primaryColor }: { name: string; primaryColor: string }) {
   const [imgError, setImgError] = useState(false);
+  const conceptAt = conceptIndex(name);
   const iconUrl = getTechIconUrl(name);
 
   return (
     <div className="group flex flex-col items-center gap-2 p-3 rounded-xl bg-[#1A0B2E]/80 border border-white/5 hover:border-purple-500/40 hover:bg-purple-500/10 transition-all duration-300 cursor-default w-[90px]">
       <div className="w-10 h-10 flex items-center justify-center">
-        {!imgError ? (
+        {conceptAt >= 0 ? (
+          <ConceptGlyph index={conceptAt} color={primaryColor} />
+        ) : !imgError ? (
           <img
             src={iconUrl}
             alt={name}
@@ -261,6 +300,31 @@ function SkillCard({ name, primaryColor }: { name: string; primaryColor: string 
       <span className="text-xs text-white/60 group-hover:text-white text-center transition-colors truncate w-full">
         {name}
       </span>
+    </div>
+  );
+}
+
+// Bio: plain lines are the overview; lines starting with "•", "-" or "*" become bullets.
+function BioText({ bio, accentColor }: { bio: string; accentColor: string }) {
+  const lines = bio.split("\n").map((l) => l.trim()).filter(Boolean);
+  const isBullet = (l: string) => /^[•\-*]\s*/.test(l);
+  const lead = lines.filter((l) => !isBullet(l));
+  const bullets = lines.filter(isBullet).map((l) => l.replace(/^[•\-*]\s*/, ""));
+  return (
+    <div className="space-y-3 text-white/50 text-lg md:text-xl leading-relaxed">
+      {lead.map((l, i) => (
+        <p key={i}>{l}</p>
+      ))}
+      {bullets.length > 0 && (
+        <ul className="space-y-1.5 text-base md:text-lg">
+          {bullets.map((b, i) => (
+            <li key={i} className="flex items-start gap-2.5">
+              <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accentColor }} />
+              <span>{b}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -760,9 +824,9 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
 
                 {/* Bio as subtitle */}
                 {data.bio && (
-                  <p className="text-white/50 text-lg md:text-xl max-w-2xl leading-relaxed">
-                    {data.bio}
-                  </p>
+                  <Expandable accentColor={primaryColor} collapsedHeight={210} className="max-w-2xl">
+                    <BioText bio={data.bio} accentColor={primaryColor} />
+                  </Expandable>
                 )}
 
                 {/* Current Position with decorative arrow */}
@@ -810,6 +874,8 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
                       CV Not Available
                     </span>
                   )}
+
+                  {data.cvUrl && <CvPreview url={data.cvUrl} accentColor={primaryColor} />}
 
                   {/* Contact Button */}
                   <a
@@ -1147,14 +1213,19 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
                               {/* Header */}
                               <div className="flex items-start gap-4 mb-4">
                                 <div
-                                  className="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold text-white shrink-0"
-                                  style={{ background: `linear-gradient(135deg, ${accentColor}80, ${accentColor}40)` }}
+                                  className={`h-12 rounded-xl flex items-center justify-center text-lg font-bold text-white shrink-0 ${exp.logo ? "min-w-12 max-w-28 bg-white" : "w-12"}`}
+                                  style={exp.logo ? undefined : { background: `linear-gradient(135deg, ${accentColor}80, ${accentColor}40)` }}
                                 >
-                                  {exp.company.charAt(0)}
+                                  {exp.logo ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img src={exp.logo} alt={`${exp.company} logo`} className="h-full w-auto max-w-full rounded-xl object-contain p-1.5" />
+                                  ) : (
+                                    exp.company.charAt(0)
+                                  )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <h3 className="text-lg font-bold text-white truncate">{exp.position}</h3>
-                                  <p className="text-white/60 text-sm">{exp.company}</p>
+                                  <h3 className="text-lg font-bold text-white truncate">{exp.company}</h3>
+                                  <p className="text-white/60 text-sm">{exp.position}</p>
                                   {/* Mobile date */}
                                   <p className="text-xs mt-1 md:hidden" style={{ color: accentColor }}>
                                     {formatDate(exp.startDate)} — {exp.current ? "Present" : exp.endDate ? formatDate(exp.endDate) : ""}
@@ -1167,24 +1238,22 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
                                 )}
                               </div>
 
-                              {/* Description */}
-                              {exp.description && (
-                                <p className="text-white/50 text-sm leading-relaxed mb-4">
-                                  {exp.description}
-                                </p>
-                              )}
-
-                              {/* Highlights */}
-                              {exp.highlights && exp.highlights.length > 0 && (
-                                <ul className="space-y-2 mb-4">
-                                  {exp.highlights.slice(0, 3).map((highlight, i) => (
-                                    <li key={i} className="flex items-start gap-2 text-sm text-white/40">
-                                      <span style={{ color: accentColor }}>•</span>
-                                      <span>{highlight}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
+                              {/* Details: a few lines first, the rest behind "Show more" */}
+                              <Expandable accentColor={accentColor} className="mb-4">
+                                {exp.description && (
+                                  <p className="text-white/50 text-sm leading-relaxed mb-3">{exp.description}</p>
+                                )}
+                                {exp.highlights && exp.highlights.length > 0 && (
+                                  <ul className="space-y-2">
+                                    {exp.highlights.map((highlight, i) => (
+                                      <li key={i} className="flex items-start gap-2 text-sm text-white/40">
+                                        <span style={{ color: accentColor }}>•</span>
+                                        <span>{highlight}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </Expandable>
 
                               {/* Location on mobile */}
                               {exp.location && (
@@ -1277,14 +1346,12 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
                                 className="object-cover group-hover:scale-[1.02] transition-transform duration-700"
                               />
                             ) : (
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <div
-                                  className="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl font-bold text-white shadow-2xl"
-                                  style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}60)` }}
-                                >
-                                  {project.name.charAt(0)}
-                                </div>
-                              </div>
+                              <ProjectArt
+                                name={project.name}
+                                description={project.description}
+                                technologies={project.technologies}
+                                accentColor={accentColor}
+                              />
                             )}
                             {/* Overlay */}
                             <div className="absolute inset-0 bg-gradient-to-t from-[#11071F]/80 via-transparent to-transparent" />
@@ -1329,10 +1396,12 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
                             className={`glass-card rounded-xl p-5 ${!isEven ? "lg:ml-auto lg:mr-0" : ""}`}
                             style={{ maxWidth: "100%" }}
                           >
+                            <Expandable accentColor={accentColor} collapsedHeight={112}>
                             <div
                               className="text-white/60 text-sm leading-relaxed prose prose-invert prose-sm max-w-none prose-p:my-2 prose-ul:my-2 prose-li:my-0.5 prose-strong:text-white/80 prose-a:text-purple-400 prose-a:no-underline hover:prose-a:underline"
                               dangerouslySetInnerHTML={{ __html: project.description }}
                             />
+                            </Expandable>
                           </div>
                         )}
 

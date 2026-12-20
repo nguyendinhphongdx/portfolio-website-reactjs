@@ -74,6 +74,7 @@ export const SECTION_META: Record<SectionType, SectionMeta> = {
     fields: [
       { key: "heading", label: "Heading", kind: "text", max: 80 },
       { key: "limit", label: "Max items", kind: "number", min: 1, max: 20 },
+      { key: "maxHighlights", label: "Bullets per job", kind: "number", min: 0, max: 10, hint: "Default 3" },
     ],
   },
   education: {

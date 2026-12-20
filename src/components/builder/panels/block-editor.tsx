@@ -51,7 +51,7 @@ const FIELDS: Record<BlockType, Field[]> = {
   ],
   columns: [
     { key: "layout", label: "Columns", kind: "select", options: COLUMN_LAYOUTS },
-    { key: "valign", label: "Vertical align", kind: "select", options: ["top", "center"] },
+    { key: "valign", label: "Vertical align", kind: "select", options: ["stretch", "top", "center"] },
   ],
   heading: [
     { key: "text", label: "Text", kind: "area", hint: "Placeholders: {{name}} {{title}} {{tagline}}" },
@@ -79,6 +79,7 @@ const FIELDS: Record<BlockType, Field[]> = {
     { key: "items", label: "Items (one per line)", kind: "lines" },
     { key: "style", label: "Marker", kind: "select", options: ["bullets", "check", "numbers"] },
   ],
+  tags: [{ key: "items", label: "Tags (one per line)", kind: "lines" }],
   video: [
     { key: "url", label: "YouTube or Vimeo link", kind: "text" },
     { key: "ratio", label: "Shape", kind: "select", options: ["video", "wide"] },

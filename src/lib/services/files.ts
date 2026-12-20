@@ -1,12 +1,20 @@
 import { supabaseAdmin, STORAGE_BUCKET, getPublicUrl } from "@/lib/supabase";
 
-export type UploadKind = "avatar" | "cv";
+export type UploadKind = "avatar" | "cv" | "logo";
+
+/** Kinds where each upload is kept (a user has one logo per company); others replace the previous file. */
+const KEEP_MANY: UploadKind[] = ["logo"];
 
 const ALLOWED: Record<UploadKind, { types: string[]; max: number; message: string }> = {
   avatar: {
     types: ["image/jpeg", "image/png", "image/gif", "image/webp"],
     max: 5 * 1024 * 1024,
     message: "Invalid file type. Please upload an image (JPEG, PNG, GIF, or WebP)",
+  },
+  logo: {
+    types: ["image/jpeg", "image/png", "image/webp"],
+    max: 1024 * 1024,
+    message: "Invalid file type. Please upload a PNG, JPG or WebP logo",
   },
   cv: {
     types: [
@@ -49,11 +57,13 @@ export async function uploadUserFile(
     throw new UploadError(`File too large. Maximum size is ${rule.max / 1024 / 1024}MB`);
   }
 
-  const filename = `${kind}-${Date.now()}${EXT[file.mime] ?? ""}`;
+  const filename = `${kind}-${Date.now()}${KEEP_MANY.includes(kind) ? `-${Math.random().toString(36).slice(2, 6)}` : ""}${EXT[file.mime] ?? ""}`;
   const dir = `${userId}/${kind}`;
   const storagePath = `${dir}/${filename}`;
 
-  const { data: existing } = await supabaseAdmin.storage.from(STORAGE_BUCKET).list(dir);
+  const { data: existing } = KEEP_MANY.includes(kind)
+    ? { data: null }
+    : await supabaseAdmin.storage.from(STORAGE_BUCKET).list(dir);
   if (existing?.length) {
     await supabaseAdmin.storage.from(STORAGE_BUCKET).remove(existing.map((f) => `${dir}/${f.name}`));
   }

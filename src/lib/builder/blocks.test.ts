@@ -134,3 +134,14 @@ describe("videoEmbedUrl", () => {
       expect(videoEmbedUrl(bad as string)).toBeUndefined();
   });
 });
+
+import { fillTokens } from "@/components/builder/sections/layout-section";
+describe("fillTokens", () => {
+  it("fills profile tokens, including cv and social links", () => {
+    const c = {
+      fullName: "Ada", cvUrl: "https://x.test/cv.pdf",
+      socialLinks: [{ id: "1", type: "github", url: "https://github.com/ada" }],
+    } as never;
+    expect(fillTokens("{{name}} {{ cv }} {{github}} [{{linkedin}}] {{nope}}", c)).toBe("Ada https://x.test/cv.pdf https://github.com/ada [] ");
+  });
+});

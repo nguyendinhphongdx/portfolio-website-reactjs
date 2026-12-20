@@ -7,14 +7,14 @@ export async function POST(req: NextRequest) {
     // Parse formData FIRST before auth() to avoid body consumption issue
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
-    const type = formData.get("type") as string | null; // "avatar" or "cv"
+    const type = formData.get("type") as string | null; // "avatar", "cv" or "logo"
 
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     if (!file) return NextResponse.json({ error: "No file provided" }, { status: 400 });
-    if (type !== "avatar" && type !== "cv") {
+    if (type !== "avatar" && type !== "cv" && type !== "logo") {
       return NextResponse.json({ error: "Invalid upload type" }, { status: 400 });
     }
 
