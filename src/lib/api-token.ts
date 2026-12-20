@@ -42,7 +42,12 @@ export async function authenticateBearer(header: string | null): Promise<TokenAu
       .update({ where: { id: row.id }, data: { lastUsedAt: new Date() } })
       .catch(() => {});
   }
-  return { userId: row.userId, scope: row.scope === "read" ? "read" : "write", tokenId: row.id };
+  return {
+    userId: row.userId,
+    // Fail closed: only an explicit "write" grants write access.
+    scope: row.scope === "write" ? "write" : "read",
+    tokenId: row.id,
+  };
 }
 
 export async function createToken(

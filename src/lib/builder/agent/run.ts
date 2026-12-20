@@ -1,6 +1,7 @@
 import type { LanguageModel, ModelMessage } from "ai";
 import { PageSchema, type Page, type PageContent } from "../schema";
 import { buildGraph } from "./graph";
+import { parseUserContent } from "./images";
 import { ev, EventQueue, EventType, type BaseEvent } from "./events";
 
 export interface RunInput {
@@ -13,15 +14,37 @@ export interface RunInput {
 const MAX_TURNS = 12;
 const MAX_CHARS = 4000;
 
-/** Keep user/assistant text only; tool traffic from earlier runs is irrelevant to a new run. */
+/**
+ * Keep user/assistant text only; tool traffic from earlier runs is irrelevant to a new run.
+ * Images are sent for the latest user message only (older ones become a short note), so a long
+ * chat does not re-upload and re-bill every screenshot on each turn.
+ */
 export function toModelMessages(messages: RunInput["messages"]): ModelMessage[] {
+  const lastUser = (() => {
+    for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === "user") return i;
+    return -1;
+  })();
   const out: ModelMessage[] = [];
-  for (const m of messages) {
-    const text = typeof m.content === "string" ? m.content.slice(0, MAX_CHARS) : "";
-    if (!text) continue;
-    if (m.role === "user") out.push({ role: "user", content: text });
-    else if (m.role === "assistant") out.push({ role: "assistant", content: text });
-  }
+  messages.forEach((m, i) => {
+    if (m.role === "assistant") {
+      const text = typeof m.content === "string" ? m.content.slice(0, MAX_CHARS) : "";
+      if (text) out.push({ role: "assistant", content: text });
+      return;
+    }
+    if (m.role !== "user") return;
+    const parsed = parseUserContent(m.content, MAX_CHARS);
+    if (i === lastUser && parsed.images.length > 0) {
+      out.push({
+        role: "user",
+        content: [
+          { type: "text", text: parsed.text || "Use the attached image(s) as the reference." },
+          ...parsed.images.map((img) => ({ type: "image" as const, image: img.bytes, mediaType: img.mime })),
+        ],
+      });
+    } else if (parsed.text) {
+      out.push({ role: "user", content: parsed.text });
+    }
+  });
   const tail = out.slice(-MAX_TURNS);
   // Providers require the conversation to start with a user turn.
   while (tail.length > 0 && tail[0].role !== "user") tail.shift();
@@ -62,6 +85,12 @@ export async function* runBuilderAgent(args: {
     return;
   }
   const page: Page = parsed.data;
+  const lastUserMsg = [...input.messages].reverse().find((m) => m.role === "user");
+  const rejected = lastUserMsg ? parseUserContent(lastUserMsg.content).rejected : [];
+  if (rejected.length > 0) {
+    yield ev(EventType.RUN_ERROR, { message: rejected[0] });
+    return;
+  }
   const history = toModelMessages(input.messages);
   if (history.length === 0 || history[history.length - 1].role !== "user") {
     yield ev(EventType.RUN_ERROR, { message: "Send a message first." });

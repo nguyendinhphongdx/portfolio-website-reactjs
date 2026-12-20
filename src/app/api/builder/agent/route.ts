@@ -14,7 +14,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const MAX_BODY_BYTES = 256 * 1024;
+// Room for up to 3 resized screenshots (base64) plus the page and chat history.
+const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const RUNS_PER_WINDOW = 20;
 const WINDOW_MS = 10 * 60 * 1000;
 

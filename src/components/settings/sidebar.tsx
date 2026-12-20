@@ -17,6 +17,8 @@ import {
   Search,
   BarChart3,
   Wand2,
+  Plug,
+  UserCog,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -83,6 +85,22 @@ const navItems = [
     description: "AI providers & API keys",
     gradient: "from-slate-500/20 to-gray-500/20",
     iconColor: "text-slate-600 dark:text-slate-400",
+  },
+  {
+    title: "Account",
+    href: "/settings/account",
+    icon: UserCog,
+    description: "Name, username, password",
+    gradient: "from-sky-500/20 to-blue-500/20",
+    iconColor: "text-sky-600 dark:text-sky-400",
+  },
+  {
+    title: "API & MCP",
+    href: "/settings/api",
+    icon: Plug,
+    description: "Connect Claude Code, Codex",
+    gradient: "from-emerald-500/20 to-teal-500/20",
+    iconColor: "text-emerald-600 dark:text-emerald-400",
   },
 ];
 
