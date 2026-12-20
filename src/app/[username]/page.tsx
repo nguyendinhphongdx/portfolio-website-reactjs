@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { sanitizeGoogleAnalyticsId, serializeJsonLd } from "@/lib/security";
 import { PortfolioTemplate } from "@/components/portfolio/templates";
 import { AnalyticsTracker } from "@/components/portfolio/analytics-tracker";
 import type {
@@ -180,6 +181,9 @@ export default async function PortfolioPage({ params }: PageProps) {
   const experienceList = (portfolio.experience as Experience[] | null) ?? [];
   const currentJob = experienceList.find((e) => e?.current) ?? experienceList[0];
 
+  // Re-validate on render: values saved before validation existed may be unsafe.
+  const gaId = sanitizeGoogleAnalyticsId(portfolio.googleAnalyticsId);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -205,20 +209,19 @@ export default async function PortfolioPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      {portfolio.googleAnalyticsId && (
+      {gaId && (
         <>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${portfolio.googleAnalyticsId}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}
             strategy="afterInteractive"
           />
           <Script id="ga-init" strategy="afterInteractive">
             {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', '${portfolio.googleAnalyticsId}');`}
+gtag('config', ${JSON.stringify(gaId)});`}
           </Script>
         </>
       )}

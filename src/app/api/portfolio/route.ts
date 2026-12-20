@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { isValidGoogleAnalyticsId } from "@/lib/security";
 
 const portfolioUpdateSchema = z.object({
   // Personal info
@@ -66,7 +67,14 @@ const portfolioUpdateSchema = z.object({
   seoTitle: z.string().optional().nullable(),
   seoDescription: z.string().optional().nullable(),
   ogImage: z.string().optional().nullable(),
-  googleAnalyticsId: z.string().optional().nullable(),
+  googleAnalyticsId: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || isValidGoogleAnalyticsId(v), {
+      message: "Invalid Google Analytics ID (expected e.g. G-XXXXXXXXXX)",
+    })
+    .optional()
+    .nullable(),
 
   // Status
   isPublished: z.boolean().optional(),
