@@ -21,6 +21,7 @@ model User {
 
   portfolio     Portfolio?
   llmConfigs    LLMConfig[]
+  apiTokens     ApiToken[]
 }
 
 model Portfolio {
@@ -203,4 +204,22 @@ model DailyStats {
   @@unique([portfolioId, date])
   @@index([portfolioId])
   @@index([date])
+}
+
+// Personal access tokens for the MCP server (Claude Code, Codex, ...). Only a SHA-256 hash is stored.
+model ApiToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name       String
+  tokenHash  String    @unique
+  prefix     String    // first characters, for display only
+  scope      String    @default("write") // "read" | "write"
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }
