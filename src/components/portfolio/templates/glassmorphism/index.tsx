@@ -437,16 +437,17 @@ export function GlassmorphismTemplate({ data }: GlassmorphismTemplateProps) {
   const projectsCount = templateSettings.projectsCount ?? projects.length;
   const showStatsWidgets = templateSettings.showStatsWidgets !== false; // Default true
 
-  const [light, setLight] = useState(true);
+  // The owner picks the default in settings; a visitor's own toggle wins over it.
+  const [visitorTheme, setVisitorTheme] = useState<string | null>(null);
   useEffect(() => {
     const saved = window.localStorage.getItem("gm-theme");
-    if (saved === "dark") queueMicrotask(() => setLight(false));
+    if (saved) queueMicrotask(() => setVisitorTheme(saved));
   }, []);
+  const light = visitorTheme ? visitorTheme === "light" : !data.darkMode;
   const toggleTheme = () => {
-    setLight((v) => {
-      window.localStorage.setItem("gm-theme", v ? "dark" : "light");
-      return !v;
-    });
+    const next = light ? "dark" : "light";
+    window.localStorage.setItem("gm-theme", next);
+    setVisitorTheme(next);
   };
 
   return (
