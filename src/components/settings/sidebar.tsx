@@ -133,11 +133,11 @@ function NavContent() {
     .slice(0, 2) || user?.email?.[0]?.toUpperCase() || "U";
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full min-h-0">
       {/* Header */}
-      <div className="p-6 pb-8">
+      <div className="px-5 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/10 shadow-sm">
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/10 shadow-sm">
             <Sparkles className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -152,15 +152,16 @@ function NavContent() {
         <p className="px-3 mb-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">
           Settings
         </p>
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                title={item.description}
                 className={cn(
-                  "group relative flex items-center gap-3 px-3 py-3 rounded-xl transition-all duration-200",
+                  "group relative flex items-center gap-3 px-3 py-1.5 rounded-lg transition-all duration-200",
                   isActive
                     ? "bg-primary text-primary-foreground shadow-elegant"
                     : "hover:bg-muted/80"
@@ -169,7 +170,7 @@ function NavContent() {
                 {/* Icon container */}
                 <div
                   className={cn(
-                    "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-200",
+                    "flex items-center justify-center w-7 h-7 rounded-lg transition-all duration-200",
                     isActive
                       ? "bg-primary-foreground/15"
                       : `bg-gradient-to-br ${item.gradient}`
@@ -177,27 +178,14 @@ function NavContent() {
                 >
                   <item.icon
                     className={cn(
-                      "h-[18px] w-[18px] transition-transform duration-200",
+                      "h-4 w-4 transition-transform duration-200",
                       isActive ? "" : item.iconColor,
                       !isActive && "group-hover:scale-110"
                     )}
                   />
                 </div>
 
-                {/* Text content */}
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-[13px]">{item.title}</div>
-                  <div
-                    className={cn(
-                      "text-[11px] truncate transition-colors",
-                      isActive
-                        ? "text-primary-foreground/70"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {item.description}
-                  </div>
-                </div>
+                <span className="flex-1 min-w-0 truncate font-medium text-[13px]">{item.title}</span>
 
                 {/* Active indicator */}
                 <ChevronRight
@@ -216,29 +204,17 @@ function NavContent() {
 
       {/* Footer */}
       <div className="p-3 mt-auto space-y-2">
-        {/* View Portfolio Card */}
-        <div className="p-3 rounded-xl bg-gradient-to-br from-muted/80 to-muted/40 border border-border/50">
-          <Link
-            href={username ? `/${username}` : "/"}
-            target="_blank"
-            className="flex items-center gap-3 group"
-          >
-            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-background border border-border/50 transition-all duration-200 group-hover:border-primary/30 group-hover:shadow-sm">
-              <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-            </div>
-            <div className="flex-1">
-              <span className="font-medium text-[13px] group-hover:text-primary transition-colors block">
-                View Portfolio
-              </span>
-              <span className="text-[10px] text-muted-foreground">
-                Preview your public page
-              </span>
-            </div>
-          </Link>
-        </div>
+        <Link
+          href={username ? `/${username}` : "/"}
+          target="_blank"
+          className="flex items-center gap-3 px-3 py-2 rounded-lg border border-border/50 bg-muted/60 text-[13px] font-medium hover:text-primary transition-colors"
+        >
+          <ExternalLink className="h-4 w-4 text-muted-foreground" />
+          View Portfolio
+        </Link>
 
         {/* User info & Sign out */}
-        <div className="p-3 rounded-xl border border-border/50 bg-background/50">
+        <div className="px-3 py-2 rounded-lg border border-border/50 bg-background/50">
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9 border border-border/50">
               <AvatarImage src={user?.image || ""} alt={user?.name || ""} />
