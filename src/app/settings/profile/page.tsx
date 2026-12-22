@@ -248,7 +248,7 @@ export default function ProfilePage() {
             isSaving={savingSection === "media"}
           >
             <div className="space-y-4 pt-3">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 {/* Avatar Upload */}
                 <div className="space-y-2">
                   <label className="text-xs font-medium">Profile Photo</label>

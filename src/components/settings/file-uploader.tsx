@@ -95,7 +95,7 @@ export function FileUploader({ type, value, onChange, onSave }: FileUploaderProp
   // Avatar preview
   if (type === "avatar" && value) {
     return (
-      <div className="flex items-center gap-4 p-4 rounded-xl border bg-card">
+      <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border bg-card">
         <div className="relative shrink-0">
           <img
             src={value}
@@ -103,11 +103,11 @@ export function FileUploader({ type, value, onChange, onSave }: FileUploaderProp
             className="w-16 h-16 rounded-full object-cover border-2 border-border"
           />
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-32">
           <p className="text-sm font-medium">Profile Photo</p>
           <p className="text-xs text-muted-foreground">Your avatar is set</p>
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="ml-auto flex shrink-0 gap-2">
           <Button
             type="button"
             variant="outline"
@@ -145,15 +145,15 @@ export function FileUploader({ type, value, onChange, onSave }: FileUploaderProp
   // CV preview
   if (type === "cv" && value) {
     return (
-      <div className="flex items-center gap-4 p-4 rounded-xl border bg-card">
+      <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border bg-card">
         <div className="w-12 h-12 rounded-lg bg-red-500/10 flex items-center justify-center shrink-0">
           <FileText className="h-6 w-6 text-red-600" />
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-32">
           <p className="text-sm font-medium">CV / Resume</p>
           <p className="text-xs text-muted-foreground">Your CV is uploaded</p>
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="ml-auto flex shrink-0 gap-2">
           <Button
             type="button"
             variant="outline"
